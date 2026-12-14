@@ -9,6 +9,17 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import {
+  ArrowLeft,
+  Check,
+  Copy,
+  Droplet,
+  Globe,
+  Megaphone,
+  MessageCircle,
+  MessageSquare,
+  Send,
+} from 'lucide-react-native';
 
 interface ReferAppScreenProps {
   onBack?: () => void;
@@ -18,10 +29,10 @@ const APP_LINK = 'https://lionsblooddonor.org/app';
 const SHARE_MESSAGE = `Join the Lions Blood Donor App and help save lives! Download here: ${APP_LINK}`;
 
 const SHARE_OPTIONS = [
-  { id: 'whatsapp', label: 'WhatsApp', icon: '💬' },
-  { id: 'facebook', label: 'Facebook', icon: '📘' },
-  { id: 'twitter', label: 'Twitter', icon: '🐦' },
-  { id: 'sms', label: 'SMS', icon: '📲' },
+  { id: 'whatsapp', label: 'WhatsApp', Icon: MessageCircle, color: '#16A34A' },
+  { id: 'facebook', label: 'Facebook', Icon: Globe, color: '#2563EB' },
+  { id: 'twitter', label: 'Twitter', Icon: Send, color: '#0284C7' },
+  { id: 'sms', label: 'SMS', Icon: MessageSquare, color: '#475569' },
 ] as const;
 
 export default function ReferAppScreen({ onBack }: ReferAppScreenProps) {
@@ -81,10 +92,11 @@ export default function ReferAppScreen({ onBack }: ReferAppScreenProps) {
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={onBack}
-              className="self-start py-1 mb-2"
+              className="self-start flex-row items-center py-1 mb-2"
             >
-              <Text className="text-white/90 text-sm font-semibold">
-                ← Back
+              <ArrowLeft size={16} color="rgba(255, 255, 255, 0.9)" />
+              <Text className="text-white/90 text-sm font-semibold ml-1.5">
+                Back
               </Text>
             </TouchableOpacity>
           )}
@@ -92,7 +104,7 @@ export default function ReferAppScreen({ onBack }: ReferAppScreenProps) {
           {/* Header Title Row */}
           <View className="flex-row items-center mb-5">
             <View className="w-12 h-12 rounded-2xl bg-white/15 items-center justify-center mr-3.5">
-              <Text className="text-2xl">📢</Text>
+              <Megaphone size={24} color="#FFFFFF" />
             </View>
             <View className="flex-1">
               <Text className="text-2xl font-extrabold text-white tracking-tight">
@@ -135,7 +147,7 @@ export default function ReferAppScreen({ onBack }: ReferAppScreenProps) {
           <View className="bg-white rounded-3xl p-6 items-center shadow-sm border border-slate-100">
             {/* Blood Drop Badge */}
             <View className="w-28 h-28 rounded-3xl bg-slate-100 items-center justify-center mb-5">
-              <Text className="text-5xl">🩸</Text>
+              <Droplet size={48} color="#C81935" fill="#C81935" />
             </View>
 
             <Text className="text-xl font-extrabold text-slate-900 text-center">
@@ -157,9 +169,14 @@ export default function ReferAppScreen({ onBack }: ReferAppScreenProps) {
               <TouchableOpacity
                 activeOpacity={0.85}
                 onPress={handleCopy}
-                className="bg-[#C81935] px-5 py-2.5 rounded-xl"
+                className="bg-[#C81935] px-4 py-2.5 rounded-xl flex-row items-center"
               >
-                <Text className="text-white text-sm font-bold">
+                {copied ? (
+                  <Check size={15} color="#FFFFFF" />
+                ) : (
+                  <Copy size={15} color="#FFFFFF" />
+                )}
+                <Text className="text-white text-sm font-bold ml-1.5">
                   {copied ? 'Copied' : 'Copy'}
                 </Text>
               </TouchableOpacity>
@@ -173,16 +190,18 @@ export default function ReferAppScreen({ onBack }: ReferAppScreenProps) {
             </Text>
 
             <View className="flex-row justify-between gap-2">
-              {SHARE_OPTIONS.map(option => (
+              {SHARE_OPTIONS.map(({ id, label, Icon, color }) => (
                 <TouchableOpacity
-                  key={option.id}
+                  key={id}
                   activeOpacity={0.75}
-                  onPress={() => handleShare(option.id)}
+                  onPress={() => handleShare(id)}
                   className="flex-1 bg-[#F8FAFC] border border-slate-100 rounded-2xl py-4 items-center justify-center"
                 >
-                  <Text className="text-2xl mb-1.5">{option.icon}</Text>
+                  <View className="mb-2">
+                    <Icon size={24} color={color} />
+                  </View>
                   <Text className="text-xs font-semibold text-slate-700">
-                    {option.label}
+                    {label}
                   </Text>
                 </TouchableOpacity>
               ))}

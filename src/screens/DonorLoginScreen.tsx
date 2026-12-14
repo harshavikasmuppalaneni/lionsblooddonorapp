@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ArrowLeft, Eye, EyeOff } from 'lucide-react-native';
 
 interface LoginScreenProps {
   onLogin?: (data: { phone: string; email?: string; password: string }) => void;
@@ -24,7 +25,6 @@ export default function LoginScreen({
   onLogin,
   onForgotPassword,
   onNavigateRegister,
-  onNavigateAdmin,
   onBackToWelcome,
 }: LoginScreenProps) {
   const [identifier, setIdentifier] = useState('');
@@ -93,7 +93,7 @@ export default function LoginScreen({
               />
             </View>
 
-            {/* Password with Eye Symbol Toggle */}
+            {/* Password with Eye Icon Toggle */}
             <View className="mb-3">
               <Text className="text-sm font-bold text-slate-800 mb-1.5">
                 Password
@@ -113,9 +113,11 @@ export default function LoginScreen({
                   onPress={() => setIsPasswordHidden(prev => !prev)}
                   className="pl-3 py-2"
                 >
-                  <Text className="text-lg">
-                    {isPasswordHidden ? '👁️' : '🙈'}
-                  </Text>
+                  {isPasswordHidden ? (
+                    <Eye size={20} color="#64748B" />
+                  ) : (
+                    <EyeOff size={20} color="#64748B" />
+                  )}
                 </TouchableOpacity>
               </View>
             </View>
@@ -153,34 +155,15 @@ export default function LoginScreen({
               </TouchableOpacity>
             </View>
 
-            {/* Divider */}
-            <View className="flex-row items-center my-5">
-              <View className="flex-1 h-[1px] bg-slate-200" />
-              <Text className="mx-3 text-xs font-bold tracking-wider text-slate-400">
-                ADMIN ACCESS
-              </Text>
-              <View className="flex-1 h-[1px] bg-slate-200" />
-            </View>
-
-            {/* Admin Login Button */}
-            <TouchableOpacity
-              activeOpacity={0.85}
-              onPress={onNavigateAdmin}
-              className="w-full bg-[#151A30] py-3.5 rounded-2xl items-center justify-center shadow-sm"
-            >
-              <Text className="text-white text-sm font-bold">
-                Login as Admin
-              </Text>
-            </TouchableOpacity>
-
             {/* Back to Welcome Screen */}
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={onBackToWelcome}
-              className="mt-5 py-2 items-center justify-center"
+              className="mt-5 py-2 flex-row items-center justify-center"
             >
-              <Text className="text-sm font-semibold text-slate-500">
-                ← Back to Welcome Screen
+              <ArrowLeft size={16} color="#64748B" />
+              <Text className="text-sm font-semibold text-slate-500 ml-1.5">
+                Back to Welcome Screen
               </Text>
             </TouchableOpacity>
           </View>

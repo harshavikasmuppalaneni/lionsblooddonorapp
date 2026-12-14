@@ -5,28 +5,20 @@ import { Alert, LogBox, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import TopNavBar, { NavDestination } from './src/components/TopNavBar';
-import HomeScreen from './src/screens/HomeScreen';
-import LoginScreen from './src/screens/LoginScreen';
-import RegisterScreen from './src/screens/RegisterScreen';
-import AdminLoginScreen from './src/screens/AdminLoginScreen';
-import AdminRegisterScreen from './src/screens/AdminRegisterScreen';
-import {
-  DonorForgotPasswordScreen,
-  AdminForgotPasswordScreen,
-} from './src/screens/ForgotPasswordScreen';
+import HomeScreen from './src/screens/WelcomeScreen';
+import LoginScreen from './src/screens/DonorLoginScreen';
+import RegisterScreen from './src/screens/DonorRegisterScreen';
+import { DonorForgotPasswordScreen } from './src/screens/ForgotPasswordScreen';
 import AboutUsScreen from './src/screens/AboutUsScreen';
 import ReferAppScreen from './src/screens/ReferAppScreen';
-import AdminDashboardScreen from './src/screens/AdminDashboardScreen';
 import BloodDonationFactsScreen from './src/screens/BloodDonationFactsScreen';
-import FindDonorsScreen from './src/screens/FindDonorsScreen';
-import DashboardScreen from './src/screens/Dashboard';
+import FindDonorsScreen from './src/screens/FindBloodDonorsScreen';
+
 import DonorProfileScreen from './src/screens/DonorProfileScreen';
 
 import {
   loginDonor,
   registerDonor,
-  loginAdmin,
-  registerAdmin,
   setAuthToken,
 } from './src/services/api';
 
@@ -40,13 +32,9 @@ type Screen =
   | 'login'
   | 'register'
   | 'donorProfile'
-  | 'adminLogin'
-  | 'adminRegister'
   | 'donorForgotPassword'
-  | 'adminForgotPassword'
   | 'about'
   | 'refer'
-  | 'adminDashboard'
   | 'facts'
   | 'findDonors';
 
@@ -84,15 +72,6 @@ export default function App() {
           />
         )}
 
-        {currentScreen === 'dashboard' && (
-          <DashboardScreen
-            onNavigateLogin={() => setCurrentScreen('login')}
-            onNavigateRegister={() => setCurrentScreen('register')}
-            onNavigateFindDonors={() => setCurrentScreen('findDonors')}
-            onNavigateAdmin={() => setCurrentScreen('adminLogin')}
-          />
-        )}
-
         {currentScreen === 'login' && (
           <LoginScreen
             onLogin={async data => {
@@ -106,7 +85,6 @@ export default function App() {
             }}
             onForgotPassword={() => setCurrentScreen('donorForgotPassword')}
             onNavigateRegister={() => setCurrentScreen('register')}
-            onNavigateAdmin={() => setCurrentScreen('adminLogin')}
             onBackToWelcome={() => setCurrentScreen('home')}
           />
         )}
@@ -141,62 +119,10 @@ export default function App() {
           />
         )}
 
-        {currentScreen === 'adminLogin' && (
-          <AdminLoginScreen
-            onAdminLogin={async data => {
-              try {
-                await loginAdmin(data);
-                setCurrentScreen('adminDashboard');
-              } catch (err: any) {
-                Alert.alert('Admin Login Failed', err.message);
-              }
-            }}
-            onForgotPassword={() => setCurrentScreen('adminForgotPassword')}
-            onNavigateAdminRegister={() => setCurrentScreen('adminRegister')}
-            onNavigateDonorLogin={() => setCurrentScreen('login')}
-          />
-        )}
-
-        {currentScreen === 'adminRegister' && (
-          <AdminRegisterScreen
-            onAdminRegister={async data => {
-              try {
-                await registerAdmin(
-                  data as unknown as Parameters<typeof registerAdmin>[0],
-                );
-                Alert.alert(
-                  'Admin Created',
-                  `Account created for ${data.username}`,
-                );
-                setCurrentScreen('adminLogin');
-              } catch (err: any) {
-                Alert.alert('Admin Registration Failed', err.message);
-              }
-            }}
-            onNavigateAdminLogin={() => setCurrentScreen('adminLogin')}
-          />
-        )}
-
-        {currentScreen === 'adminDashboard' && (
-          <AdminDashboardScreen
-            onLogout={() => {
-              setAuthToken(null);
-              setCurrentScreen('adminLogin');
-            }}
-          />
-        )}
-
         {currentScreen === 'donorForgotPassword' && (
           <DonorForgotPasswordScreen
             onSuccess={() => setCurrentScreen('login')}
             onBackToLogin={() => setCurrentScreen('login')}
-          />
-        )}
-
-        {currentScreen === 'adminForgotPassword' && (
-          <AdminForgotPasswordScreen
-            onSuccess={() => setCurrentScreen('adminLogin')}
-            onBackToLogin={() => setCurrentScreen('adminLogin')}
           />
         )}
 

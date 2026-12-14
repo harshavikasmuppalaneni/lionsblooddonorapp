@@ -139,47 +139,30 @@ router.post('/login', async (req, res) => {
 // POST /api/auth/forgot-password
 router.post('/forgot-password', async (req, res) => {
   try {
-    const { userType, value } = req.body || {};
+    const { userType = 'donor', value } = req.body || {};
 
-    if (
-      !['donor', 'admin'].includes(userType) ||
-      !value ||
-      !String(value).trim()
-    ) {
+    if (userType !== 'donor' || !value || !String(value).trim()) {
       return res.status(400).json({
-        message: 'Valid role and registered contact details are required',
+        message: 'Registered phone number or email is required',
       });
     }
 
     const contactValue = String(value).trim();
 
-    // Verify account exists in the respective table
-    if (userType === 'donor') {
-      const [donors] = await db.execute(
-        'SELECT id FROM donors WHERE phone = ? OR email = ? LIMIT 1',
-        [contactValue, contactValue],
-      );
-      if (donors.length === 0) {
-        return res.status(404).json({
-          message: 'No Blood Donor account found with this phone or email.',
-        });
-      }
-    } else {
-      const [admins] = await db.execute(
-        'SELECT id FROM admins WHERE email = ? OR phone = ? OR username = ? LIMIT 1',
-        [contactValue, contactValue, contactValue],
-      );
-      if (admins.length === 0) {
-        return res.status(404).json({
-          message: 'No Admin account found with these credentials.',
-        });
-      }
+    const [donors] = await db.execute(
+      'SELECT id FROM donors WHERE phone = ? OR email = ? LIMIT 1',
+      [contactValue, contactValue],
+    );
+    if (donors.length === 0) {
+      return res.status(404).json({
+        message: 'No Blood Donor account found with this phone or email.',
+      });
     }
 
     await db.execute(`
       CREATE TABLE IF NOT EXISTS password_resets (
         id INT AUTO_INCREMENT PRIMARY KEY,
-        user_type ENUM('donor', 'admin') NOT NULL,
+        user_type ENUM('donor') NOT NULL DEFAULT 'donor',
         contact_value VARCHAR(255) NOT NULL,
         otp_code VARCHAR(10) NOT NULL,
         is_used BOOLEAN DEFAULT FALSE,
@@ -188,18 +171,18 @@ router.post('/forgot-password', async (req, res) => {
       )
     `);
 
-    // Expire any previous unused OTPs for this user
+    // Expire any previous unused OTPs for this donor
     await db.execute(
-      'UPDATE password_resets SET is_used = TRUE WHERE user_type = ? AND contact_value = ? AND is_used = FALSE',
-      [userType, contactValue],
+      "UPDATE password_resets SET is_used = TRUE WHERE user_type = 'donor' AND contact_value = ? AND is_used = FALSE",
+      [contactValue],
     );
 
     const otp = String(Math.floor(100000 + Math.random() * 900000));
 
     await db.execute(
       `INSERT INTO password_resets (user_type, contact_value, otp_code, expires_at)
-       VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL 10 MINUTE))`,
-      [userType, contactValue, otp],
+       VALUES ('donor', ?, ?, DATE_ADD(NOW(), INTERVAL 10 MINUTE))`,
+      [contactValue, otp],
     );
 
     // TODO: Integrate SMS/Email provider (e.g., Twilio / Nodemailer)
@@ -215,14 +198,9 @@ router.post('/forgot-password', async (req, res) => {
 // POST /api/auth/reset-password
 router.post('/reset-password', async (req, res) => {
   try {
-    const { userType, value, otp, newPassword } = req.body || {};
+    const { userType = 'donor', value, otp, newPassword } = req.body || {};
 
-    if (
-      !['donor', 'admin'].includes(userType) ||
-      !value ||
-      !otp ||
-      !newPassword
-    ) {
+    if (userType !== 'donor' || !value || !otp || !newPassword) {
       return res.status(400).json({ message: 'All fields are required' });
     }
 
@@ -236,9 +214,9 @@ router.post('/reset-password', async (req, res) => {
 
     const [rows] = await db.execute(
       `SELECT * FROM password_resets
-       WHERE user_type = ? AND contact_value = ? AND otp_code = ? AND is_used = FALSE AND expires_at > NOW()
+       WHERE user_type = 'donor' AND contact_value = ? AND otp_code = ? AND is_used = FALSE AND expires_at > NOW()
        ORDER BY id DESC LIMIT 1`,
-      [userType, contactValue, String(otp).trim()],
+      [contactValue, String(otp).trim()],
     );
 
     if (rows.length === 0) {
@@ -247,17 +225,10 @@ router.post('/reset-password', async (req, res) => {
 
     const passwordHash = await bcrypt.hash(String(newPassword), 10);
 
-    if (userType === 'admin') {
-      await db.execute(
-        'UPDATE admins SET password_hash = ? WHERE email = ? OR phone = ? OR username = ?',
-        [passwordHash, contactValue, contactValue, contactValue],
-      );
-    } else {
-      await db.execute(
-        'UPDATE donors SET password_hash = ? WHERE phone = ? OR email = ?',
-        [passwordHash, contactValue, contactValue],
-      );
-    }
+    await db.execute(
+      'UPDATE donors SET password_hash = ? WHERE phone = ? OR email = ?',
+      [passwordHash, contactValue, contactValue],
+    );
 
     await db.execute('UPDATE password_resets SET is_used = TRUE WHERE id = ?', [
       rows[0].id,

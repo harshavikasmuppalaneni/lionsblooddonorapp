@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Linking,
   Modal,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -12,6 +13,23 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  Building2,
+  Cake,
+  Calendar,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  Droplet,
+  Globe,
+  Mail,
+  Map,
+  MapPin,
+  MessageSquare,
+  PauseCircle,
+  Phone,
+} from 'lucide-react-native';
 import { fetchDonors } from '../services/api';
 
 interface Donor {
@@ -86,6 +104,18 @@ export default function FindDonorsScreen() {
     options: string[];
     selected: string;
   } | null>(null);
+
+  const handleCallDonor = (phone: string) => {
+    Linking.openURL(`tel:${phone}`);
+  };
+
+  const handleMessageDonor = (donor: Donor) => {
+    const separator = Platform.OS === 'ios' ? '&' : '?';
+    const message = encodeURIComponent(
+      `Hi ${donor.name}, I found your profile on the Lions Blood Donor App. We urgently need ${donor.bloodGroup} blood. Are you available to donate?`,
+    );
+    Linking.openURL(`sms:${donor.phone}${separator}body=${message}`);
+  };
 
   const loadDonors = useCallback(async (isRefresh = false) => {
     try {
@@ -434,7 +464,10 @@ export default function FindDonorsScreen() {
                     {/* Donor Info */}
                     <View className="flex-1 mr-2">
                       <View className="flex-row items-center">
-                        <Text className="text-base font-extrabold text-slate-900">
+                        <Text
+                          numberOfLines={1}
+                          className="text-base font-extrabold text-slate-900"
+                        >
                           {donor.name}
                         </Text>
                         <View
@@ -444,16 +477,19 @@ export default function FindDonorsScreen() {
                         />
                       </View>
 
-                      <Text className="text-sm text-slate-600 mt-1">
-                        📱 {donor.phone}
-                      </Text>
+                      <View className="flex-row items-center mt-1">
+                        <Phone size={13} color="#475569" />
+                        <Text className="text-sm text-slate-600 ml-1.5">
+                          {donor.phone}
+                        </Text>
+                      </View>
 
                       <Text className="text-xs text-slate-400 mt-1">
-                        {donor.country}
+                        {donor.country} · Age {donor.age}
                       </Text>
                     </View>
 
-                    {/* Right Status Pill + Age */}
+                    {/* Right Status Pill + Quick Call & Message Buttons */}
                     <View className="items-end">
                       <View
                         className={`px-3 py-1 rounded-full ${
@@ -471,9 +507,29 @@ export default function FindDonorsScreen() {
                         </Text>
                       </View>
 
-                      <Text className="text-xs font-medium text-slate-400 mt-2">
-                        Age {donor.age}
-                      </Text>
+                      <View className="flex-row items-center gap-2 mt-2.5">
+                        <TouchableOpacity
+                          activeOpacity={0.8}
+                          onPress={e => {
+                            e.stopPropagation?.();
+                            handleCallDonor(donor.phone);
+                          }}
+                          className="w-8 h-8 rounded-full bg-red-50 border border-red-100 items-center justify-center"
+                        >
+                          <Phone size={14} color="#C81935" />
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                          activeOpacity={0.8}
+                          onPress={e => {
+                            e.stopPropagation?.();
+                            handleMessageDonor(donor);
+                          }}
+                          className="w-8 h-8 rounded-full bg-green-50 border border-green-100 items-center justify-center"
+                        >
+                          <MessageSquare size={14} color="#16A34A" />
+                        </TouchableOpacity>
+                      </View>
                     </View>
                   </TouchableOpacity>
                 ))}
@@ -515,9 +571,7 @@ export default function FindDonorsScreen() {
                     onPress={() => setSelectedDonor(null)}
                     className="w-10 h-10 rounded-full bg-white/20 items-center justify-center"
                   >
-                    <Text className="text-white text-xl font-bold leading-6">
-                      ‹
-                    </Text>
+                    <ChevronLeft size={22} color="#FFFFFF" />
                   </TouchableOpacity>
 
                   {/* Center Blood Group Box, Name & Status Pill */}
@@ -533,16 +587,21 @@ export default function FindDonorsScreen() {
                     </Text>
 
                     <View
-                      className={`mt-3 px-4 py-1.5 rounded-full ${
+                      className={`mt-3 px-4 py-1.5 rounded-full flex-row items-center ${
                         selectedDonor.available
                           ? 'bg-[#22C55E]'
                           : 'bg-slate-500'
                       }`}
                     >
-                      <Text className="text-white text-xs font-extrabold">
+                      {selectedDonor.available ? (
+                        <CheckCircle2 size={14} color="#FFFFFF" />
+                      ) : (
+                        <PauseCircle size={14} color="#FFFFFF" />
+                      )}
+                      <Text className="text-white text-xs font-extrabold ml-1.5">
                         {selectedDonor.available
-                          ? '✅ Available to Donate'
-                          : '⏸️ Currently Unavailable'}
+                          ? 'Available to Donate'
+                          : 'Currently Unavailable'}
                       </Text>
                     </View>
                   </View>
@@ -554,28 +613,46 @@ export default function FindDonorsScreen() {
                 {/* Personal & Contact Info Card */}
                 <View className="bg-white rounded-3xl p-5 shadow-md border border-slate-100 gap-4">
                   <DetailRow
-                    icon="🩸"
+                    icon={<Droplet size={18} color="#C81935" />}
                     label="Blood Group"
                     value={selectedDonor.bloodGroup}
                     valueClassName="text-[#C81935]"
                   />
                   <DetailRow
-                    icon="🎂"
+                    icon={<Cake size={18} color="#C81935" />}
                     label="Age"
                     value={`${selectedDonor.age} years`}
                   />
                   <DetailRow
-                    icon="📱"
+                    icon={<Phone size={18} color="#C81935" />}
                     label="Phone"
                     value={selectedDonor.phone}
+                    rightAction={
+                      <View className="flex-row items-center gap-2">
+                        <TouchableOpacity
+                          activeOpacity={0.8}
+                          onPress={() => handleCallDonor(selectedDonor.phone)}
+                          className="w-9 h-9 rounded-xl bg-red-50 border border-red-100 items-center justify-center"
+                        >
+                          <Phone size={16} color="#C81935" />
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          activeOpacity={0.8}
+                          onPress={() => handleMessageDonor(selectedDonor)}
+                          className="w-9 h-9 rounded-xl bg-green-50 border border-green-100 items-center justify-center"
+                        >
+                          <MessageSquare size={16} color="#16A34A" />
+                        </TouchableOpacity>
+                      </View>
+                    }
                   />
                   <DetailRow
-                    icon="✉️"
+                    icon={<Mail size={18} color="#C81935" />}
                     label="Email"
                     value={selectedDonor.email || 'Not provided'}
                   />
                   <DetailRow
-                    icon="📅"
+                    icon={<Calendar size={18} color="#C81935" />}
                     label="Last Donation"
                     value={selectedDonor.lastDonationDate || 'No record'}
                   />
@@ -588,36 +665,48 @@ export default function FindDonorsScreen() {
                   </Text>
 
                   <DetailRow
-                    icon="🏙️"
+                    icon={<Building2 size={18} color="#C81935" />}
                     label="City"
                     value={selectedDonor.city}
                   />
                   <DetailRow
-                    icon="📍"
+                    icon={<MapPin size={18} color="#C81935" />}
                     label="District"
                     value={selectedDonor.district}
                   />
                   <DetailRow
-                    icon="🗺️"
+                    icon={<MapPin size={18} color="#C81935" />}
                     label="State"
                     value={selectedDonor.state}
                   />
                   <DetailRow
-                    icon="🌍"
+                    icon={<Globe size={18} color="#C81935" />}
                     label="Country"
                     value={selectedDonor.country}
                   />
                 </View>
 
-                {/* Bottom Action Buttons */}
-                <View className="flex-row gap-3 mt-1">
+                {/* Bottom Action Buttons: Call, Message, Email */}
+                <View className="flex-row gap-2.5 mt-1">
                   <TouchableOpacity
                     activeOpacity={0.85}
-                    onPress={() => Linking.openURL(`tel:${selectedDonor.phone}`)}
-                    className="flex-1 bg-[#C81935] py-4 rounded-2xl items-center justify-center shadow-sm"
+                    onPress={() => handleCallDonor(selectedDonor.phone)}
+                    className="flex-1 bg-[#C81935] py-4 rounded-2xl flex-row items-center justify-center shadow-sm"
                   >
-                    <Text className="text-white text-base font-extrabold">
-                      📞 Call Donor
+                    <Phone size={17} color="#FFFFFF" />
+                    <Text className="text-white text-sm font-extrabold ml-1.5">
+                      Call
+                    </Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={() => handleMessageDonor(selectedDonor)}
+                    className="flex-1 bg-[#16A34A] py-4 rounded-2xl flex-row items-center justify-center shadow-sm"
+                  >
+                    <MessageSquare size={17} color="#FFFFFF" />
+                    <Text className="text-white text-sm font-extrabold ml-1.5">
+                      Message
                     </Text>
                   </TouchableOpacity>
 
@@ -627,10 +716,11 @@ export default function FindDonorsScreen() {
                       onPress={() =>
                         Linking.openURL(`mailto:${selectedDonor.email}`)
                       }
-                      className="flex-1 bg-[#151A30] py-4 rounded-2xl items-center justify-center shadow-sm"
+                      className="flex-1 bg-[#151A30] py-4 rounded-2xl flex-row items-center justify-center shadow-sm"
                     >
-                      <Text className="text-white text-base font-extrabold">
-                        ✉️ Email
+                      <Mail size={17} color="#FFFFFF" />
+                      <Text className="text-white text-sm font-extrabold ml-1.5">
+                        Email
                       </Text>
                     </TouchableOpacity>
                   ) : null}
@@ -679,11 +769,7 @@ export default function FindDonorsScreen() {
                     >
                       {option}
                     </Text>
-                    {isSelected && (
-                      <Text className="text-sm font-extrabold text-[#C81935]">
-                        ✓
-                      </Text>
-                    )}
+                    {isSelected && <Check size={16} color="#C81935" />}
                   </TouchableOpacity>
                 );
               })}
@@ -710,21 +796,26 @@ function FilterSelect({ label, value, onPress }: FilterSelectProps) {
       <TouchableOpacity
         activeOpacity={0.8}
         onPress={onPress}
-        className="bg-white/15 border border-white/25 rounded-xl px-3.5 py-3 justify-center"
+        className="bg-white/15 border border-white/25 rounded-xl px-3.5 py-3 flex-row items-center justify-between"
       >
-        <Text numberOfLines={1} className="text-sm font-semibold text-white">
+        <Text
+          numberOfLines={1}
+          className="text-sm font-semibold text-white flex-1 mr-1.5"
+        >
           {value}
         </Text>
+        <ChevronDown size={15} color="rgba(255, 255, 255, 0.85)" />
       </TouchableOpacity>
     </View>
   );
 }
 
 interface DetailRowProps {
-  icon: string;
+  icon: React.ReactNode;
   label: string;
   value: string;
   valueClassName?: string;
+  rightAction?: React.ReactNode;
 }
 
 function DetailRow({
@@ -732,16 +823,18 @@ function DetailRow({
   label,
   value,
   valueClassName = 'text-slate-900',
+  rightAction,
 }: DetailRowProps) {
   return (
     <View className="flex-row items-center">
-      <Text className="text-xl w-9">{icon}</Text>
-      <View className="flex-1">
+      <View className="w-9 items-start justify-center">{icon}</View>
+      <View className="flex-1 mr-2">
         <Text className="text-xs font-medium text-slate-400">{label}</Text>
         <Text className={`text-sm font-extrabold mt-0.5 ${valueClassName}`}>
           {value}
         </Text>
       </View>
+      {rightAction}
     </View>
   );
 }

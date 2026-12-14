@@ -7,6 +7,17 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import {
+  ArrowLeft,
+  BarChart3,
+  Globe,
+  HeartHandshake,
+  Mail,
+  MapPin,
+  Phone,
+  Target,
+  Users,
+} from 'lucide-react-native';
 
 interface AboutUsScreenProps {
   onBack?: () => void;
@@ -35,10 +46,11 @@ export default function AboutUsScreen({ onBack }: AboutUsScreenProps) {
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={onBack}
-              className="self-start py-1 mb-2"
+              className="self-start flex-row items-center py-1 mb-2"
             >
-              <Text className="text-white/90 text-sm font-semibold">
-                ← Back
+              <ArrowLeft size={16} color="rgba(255, 255, 255, 0.9)" />
+              <Text className="text-white/90 text-sm font-semibold ml-1.5">
+                Back
               </Text>
             </TouchableOpacity>
           )}
@@ -46,7 +58,7 @@ export default function AboutUsScreen({ onBack }: AboutUsScreenProps) {
           {/* Header Title Row */}
           <View className="flex-row items-center mb-5">
             <View className="w-12 h-12 rounded-2xl bg-white/15 items-center justify-center mr-3.5">
-              <Text className="text-2xl">🦁</Text>
+              <HeartHandshake size={24} color="#FFFFFF" />
             </View>
             <View className="flex-1">
               <Text className="text-2xl font-extrabold text-white tracking-tight">
@@ -87,11 +99,14 @@ export default function AboutUsScreen({ onBack }: AboutUsScreenProps) {
         <View className="px-5 pt-5 gap-4">
           {/* Who We Are */}
           <View className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
-            <Text className="text-lg font-extrabold text-slate-900 mb-2.5">
-              🦁 Who We Are
-            </Text>
+            <View className="flex-row items-center mb-2.5">
+              <Users size={20} color="#C81935" />
+              <Text className="text-lg font-extrabold text-slate-900 ml-2.5">
+                Who We Are
+              </Text>
+            </View>
             <Text className="text-sm text-slate-600 leading-6">
-              Lions Clubs International is the world's largest service club
+              Lions Clubs International is the world&apos;s largest service club
               organization with over 1.4 million members in 200+ countries. Our
               blood donor network connects donors with recipients to save lives
               every day.
@@ -100,9 +115,12 @@ export default function AboutUsScreen({ onBack }: AboutUsScreenProps) {
 
           {/* Our Mission */}
           <View className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
-            <Text className="text-lg font-extrabold text-slate-900 mb-2.5">
-              🎯 Our Mission
-            </Text>
+            <View className="flex-row items-center mb-2.5">
+              <Target size={20} color="#C81935" />
+              <Text className="text-lg font-extrabold text-slate-900 ml-2.5">
+                Our Mission
+              </Text>
+            </View>
             <Text className="text-sm text-slate-600 leading-6">
               To empower volunteers to serve their communities, meet
               humanitarian needs, and encourage peace and international
@@ -112,9 +130,12 @@ export default function AboutUsScreen({ onBack }: AboutUsScreenProps) {
 
           {/* Our Impact */}
           <View className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
-            <Text className="text-lg font-extrabold text-slate-900 mb-4">
-              📊 Our Impact
-            </Text>
+            <View className="flex-row items-center mb-4">
+              <BarChart3 size={20} color="#C81935" />
+              <Text className="text-lg font-extrabold text-slate-900 ml-2.5">
+                Our Impact
+              </Text>
+            </View>
 
             <View className="flex-row flex-wrap justify-between gap-y-3">
               {IMPACT_STATS.map(item => (
@@ -135,16 +156,21 @@ export default function AboutUsScreen({ onBack }: AboutUsScreenProps) {
 
           {/* Contact Us */}
           <View className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
-            <Text className="text-lg font-extrabold text-slate-900 mb-3.5">
-              📞 Contact Us
-            </Text>
+            <View className="flex-row items-center mb-3.5">
+              <Phone size={20} color="#C81935" />
+              <Text className="text-lg font-extrabold text-slate-900 ml-2.5">
+                Contact Us
+              </Text>
+            </View>
 
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={() => Linking.openURL('https://www.lionsclubs.org')}
               className="flex-row items-center mb-3"
             >
-              <Text className="text-base mr-2.5">🌐</Text>
+              <View className="mr-3">
+                <Globe size={17} color="#C81935" />
+              </View>
               <Text className="text-sm text-slate-700">www.lionsclubs.org</Text>
             </TouchableOpacity>
 
@@ -153,7 +179,9 @@ export default function AboutUsScreen({ onBack }: AboutUsScreenProps) {
               onPress={() => Linking.openURL('mailto:info@lionsclubs.org')}
               className="flex-row items-center mb-3"
             >
-              <Text className="text-base mr-2.5">✉️</Text>
+              <View className="mr-3">
+                <Mail size={17} color="#C81935" />
+              </View>
               <Text className="text-sm text-slate-700">info@lionsclubs.org</Text>
             </TouchableOpacity>
 
@@ -162,12 +190,16 @@ export default function AboutUsScreen({ onBack }: AboutUsScreenProps) {
               onPress={() => Linking.openURL('tel:+16305715466')}
               className="flex-row items-center mb-3"
             >
-              <Text className="text-base mr-2.5">📞</Text>
+              <View className="mr-3">
+                <Phone size={17} color="#C81935" />
+              </View>
               <Text className="text-sm text-slate-700">+1-630-571-5466</Text>
             </TouchableOpacity>
 
             <View className="flex-row items-start">
-              <Text className="text-base mr-2.5">📍</Text>
+              <View className="mr-3 mt-0.5">
+                <MapPin size={17} color="#C81935" />
+              </View>
               <Text className="text-sm text-slate-700 leading-5 flex-1">
                 300 W. 22nd Street, Oak Brook, IL 60523-8842, USA
               </Text>

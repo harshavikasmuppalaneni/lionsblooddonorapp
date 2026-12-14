@@ -6,6 +6,19 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Droplet,
+  Globe,
+  Heart,
+  HeartPulse,
+  Lightbulb,
+  Stethoscope,
+} from 'lucide-react-native';
 
 interface BloodDonationFactsScreenProps {
   onBack?: () => void;
@@ -22,7 +35,7 @@ interface FactItem {
 
 interface TopicData {
   id: string;
-  icon: string;
+  Icon: React.ComponentType<{ size?: number; color?: string; fill?: string }>;
   label: string;
   upperLabel: string;
   accentBg: string;
@@ -37,7 +50,7 @@ interface TopicData {
 const TOPICS: TopicData[] = [
   {
     id: 'why-donate',
-    icon: '❤️',
+    Icon: Heart,
     label: 'Why Donate',
     upperLabel: 'WHY DONATE',
     accentBg: '#E11D48',
@@ -79,7 +92,7 @@ const TOPICS: TopicData[] = [
   },
   {
     id: 'eligibility',
-    icon: '✅',
+    Icon: CheckCircle2,
     label: 'Eligibility',
     upperLabel: 'ELIGIBILITY',
     accentBg: '#059669',
@@ -121,7 +134,7 @@ const TOPICS: TopicData[] = [
   },
   {
     id: 'the-process',
-    icon: '🏥',
+    Icon: Stethoscope,
     label: 'The Process',
     upperLabel: 'THE PROCESS',
     accentBg: '#3B82F6',
@@ -163,7 +176,7 @@ const TOPICS: TopicData[] = [
   },
   {
     id: 'blood-types',
-    icon: '🩸',
+    Icon: Droplet,
     label: 'Blood Types',
     upperLabel: 'BLOOD TYPES',
     accentBg: '#9333EA',
@@ -205,7 +218,7 @@ const TOPICS: TopicData[] = [
   },
   {
     id: 'global-impact',
-    icon: '🌍',
+    Icon: Globe,
     label: 'Global Impact',
     upperLabel: 'GLOBAL IMPACT',
     accentBg: '#EA580C',
@@ -247,7 +260,7 @@ const TOPICS: TopicData[] = [
   },
   {
     id: 'health-benefits',
-    icon: '💪',
+    Icon: HeartPulse,
     label: 'Health Benefits',
     upperLabel: 'HEALTH BENEFITS',
     accentBg: '#0D9488',
@@ -298,6 +311,7 @@ export default function BloodDonationFactsScreen({
   const [expandedFactId, setExpandedFactId] = useState<number | null>(null);
 
   const activeTopic = TOPICS[activeIndex];
+  const ActiveTopicIcon = activeTopic.Icon;
   const prevTopic = activeIndex > 0 ? TOPICS[activeIndex - 1] : null;
   const nextTopic =
     activeIndex < TOPICS.length - 1 ? TOPICS[activeIndex + 1] : null;
@@ -329,10 +343,11 @@ export default function BloodDonationFactsScreen({
                 <TouchableOpacity
                   activeOpacity={0.7}
                   onPress={onBack}
-                  className="py-1"
+                  className="flex-row items-center py-1"
                 >
-                  <Text className="text-white/90 text-sm font-semibold">
-                    ← Back
+                  <ArrowLeft size={16} color="rgba(255, 255, 255, 0.9)" />
+                  <Text className="text-white/90 text-sm font-semibold ml-1.5">
+                    Back
                   </Text>
                 </TouchableOpacity>
               ) : (
@@ -345,8 +360,8 @@ export default function BloodDonationFactsScreen({
                   onPress={onNavigateFindDonors}
                   className="flex-row items-center bg-white/15 border border-white/25 px-3.5 py-2 rounded-xl"
                 >
-                  <Text className="text-sm mr-1.5">🩸</Text>
-                  <Text className="text-white text-xs font-extrabold">
+                  <Droplet size={14} color="#FFFFFF" fill="#FFFFFF" />
+                  <Text className="text-white text-xs font-extrabold ml-1.5">
                     Find Blood Donors
                   </Text>
                 </TouchableOpacity>
@@ -357,7 +372,7 @@ export default function BloodDonationFactsScreen({
           {/* Header Title Row */}
           <View className="flex-row items-center mb-5">
             <View className="w-12 h-12 rounded-2xl bg-white/15 items-center justify-center mr-3.5">
-              <Text className="text-2xl">💡</Text>
+              <Lightbulb size={24} color="#FFFFFF" />
             </View>
             <View className="flex-1">
               <Text className="text-2xl font-extrabold text-white tracking-tight">
@@ -408,6 +423,7 @@ export default function BloodDonationFactsScreen({
           >
             {TOPICS.map((topic, index) => {
               const isActive = index === activeIndex;
+              const TopicIcon = topic.Icon;
               return (
                 <TouchableOpacity
                   key={topic.id}
@@ -420,7 +436,12 @@ export default function BloodDonationFactsScreen({
                   }}
                   className="flex-row items-center px-4 py-2.5 rounded-2xl border"
                 >
-                  <Text className="text-sm mr-1.5">{topic.icon}</Text>
+                  <View className="mr-1.5">
+                    <TopicIcon
+                      size={15}
+                      color={isActive ? '#FFFFFF' : topic.accentBg}
+                    />
+                  </View>
                   <Text
                     className={`text-sm font-bold ${
                       isActive ? 'text-white' : 'text-slate-700'
@@ -444,7 +465,9 @@ export default function BloodDonationFactsScreen({
             }}
             className="self-start flex-row items-center px-4 py-2 rounded-full border mb-4"
           >
-            <Text className="text-sm mr-2">{activeTopic.icon}</Text>
+            <View className="mr-2">
+              <ActiveTopicIcon size={14} color={activeTopic.pillText} />
+            </View>
             <Text
               style={{ color: activeTopic.pillText }}
               className="text-xs font-extrabold tracking-wide"
@@ -501,9 +524,13 @@ export default function BloodDonationFactsScreen({
                     </View>
 
                     {/* Expand/Collapse Chevron */}
-                    <Text className="text-slate-400 text-base font-bold pt-1">
-                      {isExpanded ? '⌃' : '⌄'}
-                    </Text>
+                    <View className="pt-1">
+                      {isExpanded ? (
+                        <ChevronUp size={18} color="#94A3B8" />
+                      ) : (
+                        <ChevronDown size={18} color="#94A3B8" />
+                      )}
+                    </View>
                   </View>
 
                   {/* Expanded Details */}
@@ -525,10 +552,11 @@ export default function BloodDonationFactsScreen({
               <TouchableOpacity
                 activeOpacity={0.85}
                 onPress={() => handleSelectTopic(activeIndex - 1)}
-                className="flex-1 bg-white border border-slate-200 py-4 rounded-2xl items-center justify-center shadow-sm"
+                className="flex-1 bg-white border border-slate-200 py-4 rounded-2xl flex-row items-center justify-center shadow-sm"
               >
-                <Text className="text-slate-700 text-sm font-extrabold">
-                  ← {prevTopic.label}
+                <ArrowLeft size={16} color="#334155" />
+                <Text className="text-slate-700 text-sm font-extrabold ml-1.5">
+                  {prevTopic.label}
                 </Text>
               </TouchableOpacity>
             )}
@@ -538,11 +566,12 @@ export default function BloodDonationFactsScreen({
                 activeOpacity={0.85}
                 onPress={() => handleSelectTopic(activeIndex + 1)}
                 style={{ backgroundColor: nextTopic.accentBg }}
-                className="flex-1 py-4 rounded-2xl items-center justify-center shadow-sm"
+                className="flex-1 py-4 rounded-2xl flex-row items-center justify-center shadow-sm"
               >
-                <Text className="text-white text-sm font-extrabold">
-                  {nextTopic.label} →
+                <Text className="text-white text-sm font-extrabold mr-1.5">
+                  {nextTopic.label}
                 </Text>
+                <ArrowRight size={16} color="#FFFFFF" />
               </TouchableOpacity>
             )}
           </View>
@@ -560,10 +589,11 @@ export default function BloodDonationFactsScreen({
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={onRegisterDonor}
-              className="bg-white/20 border border-white/20 px-6 py-3.5 rounded-2xl"
+              className="bg-white/20 border border-white/20 px-6 py-3.5 rounded-2xl flex-row items-center"
             >
-              <Text className="text-white text-sm font-extrabold">
-                🩸 Every donation saves up to 3 lives
+              <Droplet size={16} color="#FFFFFF" fill="#FFFFFF" />
+              <Text className="text-white text-sm font-extrabold ml-2">
+                Every donation saves up to 3 lives
               </Text>
             </TouchableOpacity>
           </View>

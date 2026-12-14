@@ -13,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Eye, EyeOff } from 'lucide-react-native';
 import { forgotPassword, resetPassword } from '../services/api';
 
 export type DonorResetMethod = 'phone' | 'email';
@@ -140,7 +141,7 @@ export function DonorForgotPasswordScreen({
 
   return (
     <View className="flex-1 bg-[#F8FAFC]">
-      <StatusBar barStyle="light-content"  />
+      <StatusBar barStyle="light-content" />
 
       <KeyboardAvoidingView
         className="flex-1"
@@ -190,7 +191,6 @@ export function DonorForgotPasswordScreen({
                   </Text>
                 </View>
 
-                {/* Method Toggle: Phone / Email */}
                 <View className="flex-row bg-slate-100 p-1 rounded-2xl mb-5">
                   <TouchableOpacity
                     activeOpacity={0.8}
@@ -289,7 +289,6 @@ export function DonorForgotPasswordScreen({
                   </View>
                 )}
 
-                {/* OTP Input */}
                 <View className="mb-4">
                   <View className="flex-row items-center justify-between mb-1.5">
                     <Text className="text-sm font-bold text-slate-800">
@@ -321,7 +320,6 @@ export function DonorForgotPasswordScreen({
                   />
                 </View>
 
-                {/* New Password with Eye Symbol */}
                 <View className="mb-4">
                   <Text className="text-sm font-bold text-slate-800 mb-1.5">
                     New Password *
@@ -341,14 +339,15 @@ export function DonorForgotPasswordScreen({
                       onPress={() => setHideNewPassword(prev => !prev)}
                       className="pl-3 py-2"
                     >
-                      <Text className="text-lg">
-                        {hideNewPassword ? '👁️' : '🙈'}
-                      </Text>
+                      {hideNewPassword ? (
+                        <Eye size={20} color="#64748B" />
+                      ) : (
+                        <EyeOff size={20} color="#64748B" />
+                      )}
                     </TouchableOpacity>
                   </View>
                 </View>
 
-                {/* Confirm New Password with Eye Symbol */}
                 <View className="mb-6">
                   <Text className="text-sm font-bold text-slate-800 mb-1.5">
                     Confirm New Password *
@@ -368,9 +367,11 @@ export function DonorForgotPasswordScreen({
                       onPress={() => setHideConfirmPassword(prev => !prev)}
                       className="pl-3 py-2"
                     >
-                      <Text className="text-lg">
-                        {hideConfirmPassword ? '👁️' : '🙈'}
-                      </Text>
+                      {hideConfirmPassword ? (
+                        <Eye size={20} color="#64748B" />
+                      ) : (
+                        <EyeOff size={20} color="#64748B" />
+                      )}
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -404,7 +405,6 @@ export function DonorForgotPasswordScreen({
               </>
             )}
 
-            {/* Back to Donor Login */}
             <View className="flex-row items-center justify-center mt-5">
               <Text className="text-sm text-slate-500">
                 Remember your password?{' '}
@@ -423,7 +423,7 @@ export function DonorForgotPasswordScreen({
 }
 
 /* ============================================================================
-   2. ADMIN FORGOT PASSWORD SCREEN (Same Crimson/Gold Color Format & Style)
+   2. ADMIN FORGOT PASSWORD SCREEN (Crimson/Gold Format & Style)
    ============================================================================ */
 export function AdminForgotPasswordScreen({
   onSuccess,
@@ -552,7 +552,7 @@ export function AdminForgotPasswordScreen({
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* Red Top Header (Same Color Format & Style as Donor) */}
+          {/* Red Top Header */}
           <View className="bg-[#B5122B] pt-6 pb-24 items-center">
             <SafeAreaView edges={['top']} className="items-center px-6 pt-4">
               <View className="relative mb-5">
@@ -590,7 +590,6 @@ export function AdminForgotPasswordScreen({
                   </Text>
                 </View>
 
-                {/* Method Toggle: Email / Phone / Username */}
                 <View className="flex-row bg-slate-100 p-1 rounded-2xl mb-5">
                   {(
                     [
@@ -703,7 +702,6 @@ export function AdminForgotPasswordScreen({
                   </View>
                 )}
 
-                {/* OTP Input */}
                 <View className="mb-4">
                   <View className="flex-row items-center justify-between mb-1.5">
                     <Text className="text-sm font-bold text-slate-800">
@@ -735,7 +733,6 @@ export function AdminForgotPasswordScreen({
                   />
                 </View>
 
-                {/* New Password with Eye Symbol */}
                 <View className="mb-4">
                   <Text className="text-sm font-bold text-slate-800 mb-1.5">
                     New Password *
@@ -755,14 +752,15 @@ export function AdminForgotPasswordScreen({
                       onPress={() => setHideNewPassword(prev => !prev)}
                       className="pl-3 py-2"
                     >
-                      <Text className="text-lg">
-                        {hideNewPassword ? '👁️' : '🙈'}
-                      </Text>
+                      {hideNewPassword ? (
+                        <Eye size={20} color="#64748B" />
+                      ) : (
+                        <EyeOff size={20} color="#64748B" />
+                      )}
                     </TouchableOpacity>
                   </View>
                 </View>
 
-                {/* Confirm New Password with Eye Symbol */}
                 <View className="mb-6">
                   <Text className="text-sm font-bold text-slate-800 mb-1.5">
                     Confirm New Password *
@@ -782,9 +780,11 @@ export function AdminForgotPasswordScreen({
                       onPress={() => setHideConfirmPassword(prev => !prev)}
                       className="pl-3 py-2"
                     >
-                      <Text className="text-lg">
-                        {hideConfirmPassword ? '👁️' : '🙈'}
-                      </Text>
+                      {hideConfirmPassword ? (
+                        <Eye size={20} color="#64748B" />
+                      ) : (
+                        <EyeOff size={20} color="#64748B" />
+                      )}
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -818,7 +818,6 @@ export function AdminForgotPasswordScreen({
               </>
             )}
 
-            {/* Back to Admin Login */}
             <View className="flex-row items-center justify-center mt-5">
               <Text className="text-sm text-slate-500">
                 Remember your password?{' '}

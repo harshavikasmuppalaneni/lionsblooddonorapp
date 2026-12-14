@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ArrowRight, Droplet, Search } from 'lucide-react-native';
 
 const { width, height } = Dimensions.get('window');
 
@@ -72,13 +73,7 @@ export default function HomeScreen({
                 resizeMode="contain"
               />
             </View>
-            {/* <View className="absolute -bottom-2 -right-2 w-12 h-12 rounded-2xl bg-[#FACC15] border-4 border-[#C81935] items-center justify-center shadow">
-              <Image
-                source={require('../assets/lion-logo.jpeg')}
-                className="w-6 h-6"
-                resizeMode="contain"
-              />
-            </View> */}
+            
           </View>
 
           {/* Subtitle */}
@@ -106,19 +101,21 @@ export default function HomeScreen({
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={onGetStarted}
-            className="w-full bg-white py-4 rounded-2xl items-center justify-center shadow-md"
+            className="w-full bg-white py-4 rounded-2xl flex-row items-center justify-center shadow-md"
           >
-            <Text className="text-[#C81935] text-lg font-bold">
+            <Text className="text-[#C81935] text-lg font-bold mr-2">
               Get Started
             </Text>
+            <ArrowRight size={20} color="#C81935" />
           </TouchableOpacity>
 
           <TouchableOpacity
             activeOpacity={0.8}
             onPress={onBrowseGuest}
-            className="w-full bg-white/5 border border-white/40 py-4 rounded-2xl items-center justify-center mt-3.5"
+            className="w-full bg-white/5 border border-white/40 py-4 rounded-2xl flex-row items-center justify-center mt-3.5"
           >
-            <Text className="text-white text-base font-bold">
+            <Search size={18} color="#FFFFFF" />
+            <Text className="text-white text-base font-bold ml-2">
               Browse as Guest
             </Text>
           </TouchableOpacity>

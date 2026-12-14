@@ -13,6 +13,16 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  ArrowDown,
+  ArrowUp,
+  Cake,
+  Calendar,
+  ChevronDown,
+  ChevronUp,
+  Eye,
+  EyeOff,
+} from 'lucide-react-native';
 
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'] as const;
 
@@ -109,6 +119,7 @@ function buildCalendarGrid(year: number, monthIndex0: number): CalendarCell[] {
 
 export interface RegisterFormData {
   fullName: string;
+  username: string;
   age: string;
   phone: string;
   email: string;
@@ -134,6 +145,7 @@ export default function RegisterScreen({
 }: RegisterScreenProps) {
   const [form, setForm] = useState<RegisterFormData>({
     fullName: '',
+    username: '',
     age: '',
     phone: '',
     email: '',
@@ -271,7 +283,6 @@ export default function RegisterScreen({
           {/* Red Top Header */}
           <View className="bg-[#B5122B] pt-6 pb-24 items-center">
             <SafeAreaView edges={['top']} className="items-center px-6 pt-4">
-              {/* Circular Gold-Bordered Logo */}
               <View className="relative mb-5">
                 <View className="w-24 h-24 rounded-full bg-[#C81935] border-4 border-[#EAB308] items-center justify-center shadow-lg p-3">
                   <Image
@@ -282,7 +293,6 @@ export default function RegisterScreen({
                 </View>
               </View>
 
-              {/* Title & Subtitle */}
               <Text className="text-2xl font-extrabold text-white tracking-tight">
                 Register As Blood Donor
               </Text>
@@ -304,7 +314,7 @@ export default function RegisterScreen({
               onChangeText={v => updateField('fullName', v)}
             />
 
-            {/* Age Input with Cake Icon + Up/Down Stepper (visible only when focused) */}
+            {/* Age Input with Cake Icon + Up/Down Stepper */}
             <View className="mb-4">
               <Text className="text-sm font-bold text-slate-800 mb-1.5">
                 Age *
@@ -320,10 +330,12 @@ export default function RegisterScreen({
                   }`}
                 >
                   <View className="flex-row items-center flex-1 mr-2">
-                    <Text className="text-lg mr-2.5">🎂</Text>
+                    <View className="mr-2.5">
+                      <Cake size={18} color="#C81935" />
+                    </View>
                     <TextInput
                       className="flex-1 text-base font-medium text-slate-900 p-0"
-                      placeholder="1"
+                      placeholder="18"
                       placeholderTextColor="#94A3B8"
                       value={form.age}
                       onFocus={() => setAgeFocused(true)}
@@ -339,20 +351,16 @@ export default function RegisterScreen({
                       <TouchableOpacity
                         activeOpacity={0.7}
                         onPress={() => stepAge(1)}
-                        className="px-2.5 py-1 items-center justify-center border-b border-slate-300 bg-slate-200/70"
+                        className="px-2 py-0.5 items-center justify-center border-b border-slate-300 bg-slate-200/70"
                       >
-                        <Text className="text-[9px] font-bold text-slate-800 leading-3">
-                          ▲
-                        </Text>
+                        <ChevronUp size={12} color="#1E293B" />
                       </TouchableOpacity>
                       <TouchableOpacity
                         activeOpacity={0.7}
                         onPress={() => stepAge(-1)}
-                        className="px-2.5 py-1 items-center justify-center bg-slate-100"
+                        className="px-2 py-0.5 items-center justify-center bg-slate-100"
                       >
-                        <Text className="text-[9px] font-bold text-slate-800 leading-3">
-                          ▼
-                        </Text>
+                        <ChevronDown size={12} color="#1E293B" />
                       </TouchableOpacity>
                     </View>
                   )}
@@ -373,6 +381,7 @@ export default function RegisterScreen({
               placeholder="your@email.com"
               keyboardType="email-address"
               autoCapitalize="none"
+              autoCorrect={false}
               value={form.email}
               onChangeText={v => updateField('email', v)}
             />
@@ -423,12 +432,14 @@ export default function RegisterScreen({
                 className="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3.5 flex-row items-center justify-between"
               >
                 <View className="flex-row items-center">
-                  <Text className="text-base mr-2.5">📅</Text>
+                  <View className="mr-2.5">
+                    <Calendar size={18} color="#C81935" />
+                  </View>
                   <Text
                     className={`text-base ${
                       form.lastDonationDate
                         ? 'text-slate-900 font-medium'
-                        : 'text-slate-800'
+                        : 'text-slate-500'
                     }`}
                   >
                     {form.lastDonationDate
@@ -436,7 +447,7 @@ export default function RegisterScreen({
                       : 'dd/mm/yyyy'}
                   </Text>
                 </View>
-                <Text className="text-base text-slate-700">🗓️</Text>
+                <ChevronDown size={16} color="#64748B" />
               </TouchableOpacity>
             </View>
 
@@ -519,6 +530,15 @@ export default function RegisterScreen({
             <SectionDivider title="ACCOUNT SETUP" />
 
             <FormField
+              label="Username *"
+              placeholder="Choose a unique username"
+              autoCapitalize="none"
+              autoCorrect={false}
+              value={form.username}
+              onChangeText={v => updateField('username', v)}
+            />
+
+            <FormField
               label="Password *"
               placeholder="Min. 6 characters"
               secureTextEntry
@@ -573,7 +593,7 @@ export default function RegisterScreen({
             className="bg-white rounded-md p-4 shadow-xl border border-slate-200"
             onPress={() => {}}
           >
-            {/* Header: Month Year ▾ and ↑ ↓ Arrows */}
+            {/* Header: Month Year & Up/Down Arrows */}
             <View className="flex-row items-center justify-between mb-3 px-1">
               <TouchableOpacity
                 activeOpacity={0.7}
@@ -583,9 +603,11 @@ export default function RegisterScreen({
                 <Text className="text-base font-bold text-slate-900 mr-1.5">
                   {MONTH_NAMES[calMonth]} {calYear}
                 </Text>
-                <Text className="text-xs text-slate-800">
-                  {showMonthYearPicker ? '▴' : '▾'}
-                </Text>
+                {showMonthYearPicker ? (
+                  <ChevronUp size={16} color="#1E293B" />
+                ) : (
+                  <ChevronDown size={16} color="#1E293B" />
+                )}
               </TouchableOpacity>
 
               <View className="flex-row items-center gap-4">
@@ -594,20 +616,19 @@ export default function RegisterScreen({
                   onPress={() => stepMonth(-1)}
                   className="p-1"
                 >
-                  <Text className="text-lg text-slate-800">↑</Text>
+                  <ArrowUp size={18} color="#1E293B" />
                 </TouchableOpacity>
                 <TouchableOpacity
                   activeOpacity={0.7}
                   onPress={() => stepMonth(1)}
                   className="p-1"
                 >
-                  <Text className="text-lg text-slate-800">↓</Text>
+                  <ArrowDown size={18} color="#1E293B" />
                 </TouchableOpacity>
               </View>
             </View>
 
             {showMonthYearPicker ? (
-              /* Quick Month & Year Selector */
               <View className="flex-row gap-2 h-64 mb-2">
                 <ScrollView
                   className="flex-1 bg-slate-50 rounded-md p-1"
@@ -667,7 +688,6 @@ export default function RegisterScreen({
               </View>
             ) : (
               <>
-                {/* Weekday Column Headers */}
                 <View className="flex-row justify-between mb-2">
                   {WEEKDAYS.map((dayLabel, idx) => (
                     <View
@@ -681,7 +701,6 @@ export default function RegisterScreen({
                   ))}
                 </View>
 
-                {/* 6x7 Calendar Grid */}
                 <View className="gap-1">
                   {calendarRows.map((row, rIdx) => (
                     <View key={rIdx} className="flex-row justify-between">
@@ -757,7 +776,7 @@ function SectionDivider({
   );
 }
 
-/* Reusable Input Field with Eye Symbol Password Toggle */
+/* Reusable Input Field with Eye Icon Password Toggle */
 interface FormFieldProps {
   label: string;
   placeholder: string;
@@ -766,6 +785,7 @@ interface FormFieldProps {
   secureTextEntry?: boolean;
   keyboardType?: 'default' | 'phone-pad' | 'number-pad' | 'email-address';
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
+  autoCorrect?: boolean;
 }
 
 function FormField({
@@ -776,6 +796,7 @@ function FormField({
   secureTextEntry = false,
   keyboardType = 'default',
   autoCapitalize = 'sentences',
+  autoCorrect = true,
 }: FormFieldProps) {
   const [isHidden, setIsHidden] = useState(secureTextEntry);
 
@@ -792,6 +813,7 @@ function FormField({
           secureTextEntry={secureTextEntry ? isHidden : false}
           keyboardType={keyboardType}
           autoCapitalize={secureTextEntry ? 'none' : autoCapitalize}
+          autoCorrect={secureTextEntry ? false : autoCorrect}
         />
         {secureTextEntry && (
           <TouchableOpacity
@@ -799,9 +821,11 @@ function FormField({
             onPress={() => setIsHidden(prev => !prev)}
             className="pl-3 py-2"
           >
-            <Text className="text-lg">
-              {isHidden ? '👁️' : '🙈'}
-            </Text>
+            {isHidden ? (
+              <Eye size={20} color="#64748B" />
+            ) : (
+              <EyeOff size={20} color="#64748B" />
+            )}
           </TouchableOpacity>
         )}
       </View>

@@ -14,6 +14,16 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  ArrowDown,
+  ArrowUp,
+  Cake,
+  Calendar,
+  ChevronDown,
+  ChevronLeft,
+  ChevronUp,
+  LogOut,
+} from 'lucide-react-native';
 import { fetchMyProfile, updateMyProfile } from '../services/api';
 
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'] as const;
@@ -305,8 +315,8 @@ export default function DonorProfileScreen({
   };
 
   return (
-    <View className="flex-1 bg-[#F8FAFC]">
-      <StatusBar barStyle="light-content" />
+    <SafeAreaView edges={['top']} className="flex-1 bg-[#F8FAFC]">
+      <StatusBar barStyle="dark-content" />
 
       <KeyboardAvoidingView
         className="flex-1"
@@ -314,70 +324,46 @@ export default function DonorProfileScreen({
       >
         <ScrollView
           className="flex-1"
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: 36 }}
+          contentContainerStyle={{
+            flexGrow: 1,
+            paddingTop: 16,
+            paddingBottom: 36,
+          }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* Red Top Header */}
-          <View className="bg-[#B5122B] pb-20">
-            <SafeAreaView edges={['top']} className="px-5 pt-3">
-              {/* Top Row: Back & Logout */}
-              <View className="flex-row items-center justify-between mb-4">
-                {onBack ? (
-                  <TouchableOpacity
-                    activeOpacity={0.8}
-                    onPress={onBack}
-                    className="w-10 h-10 rounded-full bg-white/15 items-center justify-center"
-                  >
-                    <Text className="text-white text-xl font-bold leading-6">
-                      ‹
-                    </Text>
-                  </TouchableOpacity>
-                ) : (
-                  <View />
-                )}
-
-                {onLogout && (
-                  <TouchableOpacity
-                    activeOpacity={0.8}
-                    onPress={onLogout}
-                    className="flex-row items-center bg-white/15 border border-white/20 px-4 py-2 rounded-xl"
-                  >
-                    <Text className="text-sm mr-1.5">🔒</Text>
-                    <Text className="text-white text-xs font-bold">Logout</Text>
-                  </TouchableOpacity>
-                )}
-              </View>
-
-              {/* Center Blood Badge & Name */}
-              <View className="items-center">
-                <View className="w-20 h-20 rounded-3xl bg-white/15 border-2 border-white/30 items-center justify-center mb-3">
-                  <Text className="text-2xl font-extrabold text-white">
-                    {form.bloodGroup || '🩸'}
-                  </Text>
-                </View>
-
-                <Text className="text-2xl font-extrabold text-white tracking-tight">
-                  {form.fullName || 'My Profile'}
-                </Text>
-
-                <View
-                  className={`mt-2.5 px-4 py-1 rounded-full ${
-                    form.isAvailable ? 'bg-[#22C55E]' : 'bg-slate-500'
-                  }`}
+          {/* Compact Top Action Row (Back / Logout if provided) */}
+          {(onBack || onLogout) && (
+            <View className="mx-5 mb-4 flex-row items-center justify-between">
+              {onBack ? (
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  onPress={onBack}
+                  className="w-10 h-10 rounded-full bg-white border border-slate-200 items-center justify-center shadow-sm"
                 >
-                  <Text className="text-white text-xs font-extrabold">
-                    {form.isAvailable
-                      ? '✅ Available to Donate'
-                      : '⏸️ Currently Unavailable'}
-                  </Text>
-                </View>
-              </View>
-            </SafeAreaView>
-          </View>
+                  <ChevronLeft size={20} color="#1E293B" />
+                </TouchableOpacity>
+              ) : (
+                <View />
+              )}
 
-          {/* Main Card */}
-          <View className="mx-5 -mt-12 bg-white rounded-3xl p-6 shadow-md border border-slate-100">
+              {onLogout && (
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  onPress={onLogout}
+                  className="flex-row items-center bg-white border border-slate-200 px-4 py-2 rounded-xl shadow-sm"
+                >
+                  <LogOut size={15} color="#1E293B" />
+                  <Text className="text-slate-800 text-xs font-bold ml-1.5">
+                    Logout
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          )}
+
+          {/* Profile Form Card */}
+          <View className="mx-5 bg-white rounded-3xl p-6 shadow-md border border-slate-100">
             {loading ? (
               <View className="py-12 items-center">
                 <ActivityIndicator size="large" color="#C81935" />
@@ -410,7 +396,7 @@ export default function DonorProfileScreen({
                   onChangeText={v => updateField('fullName', v)}
                 />
 
-                {/* Age Input with Cake Icon + Up/Down Stepper (visible only when focused) */}
+                {/* Age Input with Cake Icon + Up/Down Stepper */}
                 <View className="mb-4">
                   <Text className="text-sm font-bold text-slate-800 mb-1.5">
                     Age *
@@ -426,10 +412,12 @@ export default function DonorProfileScreen({
                       }`}
                     >
                       <View className="flex-row items-center flex-1 mr-2">
-                        <Text className="text-lg mr-2.5">🎂</Text>
+                        <View className="mr-2.5">
+                          <Cake size={18} color="#C81935" />
+                        </View>
                         <TextInput
                           className="flex-1 text-base font-medium text-slate-900 p-0"
-                          placeholder="1"
+                          placeholder="18"
                           placeholderTextColor="#94A3B8"
                           value={form.age}
                           onFocus={() => setAgeFocused(true)}
@@ -445,20 +433,16 @@ export default function DonorProfileScreen({
                           <TouchableOpacity
                             activeOpacity={0.7}
                             onPress={() => stepAge(1)}
-                            className="px-2.5 py-1 items-center justify-center border-b border-slate-300 bg-slate-200/70"
+                            className="px-2 py-0.5 items-center justify-center border-b border-slate-300 bg-slate-200/70"
                           >
-                            <Text className="text-[9px] font-bold text-slate-800 leading-3">
-                              ▲
-                            </Text>
+                            <ChevronUp size={12} color="#1E293B" />
                           </TouchableOpacity>
                           <TouchableOpacity
                             activeOpacity={0.7}
                             onPress={() => stepAge(-1)}
-                            className="px-2.5 py-1 items-center justify-center bg-slate-100"
+                            className="px-2 py-0.5 items-center justify-center bg-slate-100"
                           >
-                            <Text className="text-[9px] font-bold text-slate-800 leading-3">
-                              ▼
-                            </Text>
+                            <ChevronDown size={12} color="#1E293B" />
                           </TouchableOpacity>
                         </View>
                       )}
@@ -528,12 +512,14 @@ export default function DonorProfileScreen({
                     className="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3.5 flex-row items-center justify-between"
                   >
                     <View className="flex-row items-center">
-                      <Text className="text-base mr-2.5">📅</Text>
+                      <View className="mr-2.5">
+                        <Calendar size={18} color="#C81935" />
+                      </View>
                       <Text
                         className={`text-base ${
                           form.lastDonationDate
                             ? 'text-slate-900 font-medium'
-                            : 'text-slate-800'
+                            : 'text-slate-500'
                         }`}
                       >
                         {form.lastDonationDate
@@ -541,7 +527,7 @@ export default function DonorProfileScreen({
                           : 'dd/mm/yyyy'}
                       </Text>
                     </View>
-                    <Text className="text-base text-slate-700">🗓️</Text>
+                    <ChevronDown size={16} color="#64748B" />
                   </TouchableOpacity>
                 </View>
 
@@ -658,7 +644,7 @@ export default function DonorProfileScreen({
             className="bg-white rounded-md p-4 shadow-xl border border-slate-200"
             onPress={() => {}}
           >
-            {/* Header: Month Year ▾ and ↑ ↓ Arrows */}
+            {/* Header: Month Year & Up/Down Arrows */}
             <View className="flex-row items-center justify-between mb-3 px-1">
               <TouchableOpacity
                 activeOpacity={0.7}
@@ -668,9 +654,11 @@ export default function DonorProfileScreen({
                 <Text className="text-base font-bold text-slate-900 mr-1.5">
                   {MONTH_NAMES[calMonth]} {calYear}
                 </Text>
-                <Text className="text-xs text-slate-800">
-                  {showMonthYearPicker ? '▴' : '▾'}
-                </Text>
+                {showMonthYearPicker ? (
+                  <ChevronUp size={16} color="#1E293B" />
+                ) : (
+                  <ChevronDown size={16} color="#1E293B" />
+                )}
               </TouchableOpacity>
 
               <View className="flex-row items-center gap-4">
@@ -679,20 +667,19 @@ export default function DonorProfileScreen({
                   onPress={() => stepMonth(-1)}
                   className="p-1"
                 >
-                  <Text className="text-lg text-slate-800">↑</Text>
+                  <ArrowUp size={18} color="#1E293B" />
                 </TouchableOpacity>
                 <TouchableOpacity
                   activeOpacity={0.7}
                   onPress={() => stepMonth(1)}
                   className="p-1"
                 >
-                  <Text className="text-lg text-slate-800">↓</Text>
+                  <ArrowDown size={18} color="#1E293B" />
                 </TouchableOpacity>
               </View>
             </View>
 
             {showMonthYearPicker ? (
-              /* Quick Month & Year Selector */
               <View className="flex-row gap-2 h-64 mb-2">
                 <ScrollView
                   className="flex-1 bg-slate-50 rounded-md p-1"
@@ -752,7 +739,6 @@ export default function DonorProfileScreen({
               </View>
             ) : (
               <>
-                {/* Weekday Column Headers */}
                 <View className="flex-row justify-between mb-2">
                   {WEEKDAYS.map((dayLabel, idx) => (
                     <View
@@ -766,7 +752,6 @@ export default function DonorProfileScreen({
                   ))}
                 </View>
 
-                {/* 6x7 Calendar Grid */}
                 <View className="gap-1">
                   {calendarRows.map((row, rIdx) => (
                     <View key={rIdx} className="flex-row justify-between">
@@ -819,7 +804,7 @@ export default function DonorProfileScreen({
           </Pressable>
         </Pressable>
       </Modal>
-    </View>
+    </SafeAreaView>
   );
 }
 

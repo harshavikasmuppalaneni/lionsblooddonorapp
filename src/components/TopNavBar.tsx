@@ -9,6 +9,14 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  Droplet,
+  Info,
+  Lightbulb,
+  Megaphone,
+  Menu,
+  UserPlus,
+} from 'lucide-react-native';
 
 export type NavDestination =
   | 'home'
@@ -17,21 +25,23 @@ export type NavDestination =
   | 'register'
   | 'facts'
   | 'about'
-  | 'refer'
-  | 'adminDashboard'
-  | 'adminLogin';
+  | 'refer';
 
 interface TopNavBarProps {
   activeScreen?: string;
   onNavigate: (screen: NavDestination) => void;
 }
 
-const MAIN_ITEMS: { id: NavDestination; icon: string; label: string }[] = [
-  { id: 'findDonors', icon: '🩸', label: 'Find Blood Donors' },
-  { id: 'register', icon: '📝', label: 'Register As Blood Donor' },
-  { id: 'facts', icon: '💡', label: 'Blood Donation Facts' },
-  { id: 'about', icon: '🦁', label: 'About Us' },
-  { id: 'refer', icon: '📢', label: 'Refer the App' },
+const MAIN_ITEMS: {
+  id: NavDestination;
+  Icon: React.ComponentType<{ size?: number; color?: string; fill?: string }>;
+  label: string;
+}[] = [
+  { id: 'findDonors', Icon: Droplet, label: 'Find Blood Donors' },
+  { id: 'register', Icon: UserPlus, label: 'Register As Blood Donor' },
+  { id: 'facts', Icon: Lightbulb, label: 'Blood Donation Facts' },
+  { id: 'about', Icon: Info, label: 'About Us' },
+  { id: 'refer', Icon: Megaphone, label: 'Refer the App' },
 ];
 
 export default function TopNavBar({
@@ -84,11 +94,9 @@ export default function TopNavBar({
           <TouchableOpacity
             activeOpacity={0.8}
             onPress={() => setDrawerVisible(true)}
-            className="w-11 h-11 rounded-xl bg-white/15 items-center justify-center gap-1.5"
+            className="w-11 h-11 rounded-xl bg-white/15 items-center justify-center"
           >
-            <View className="w-5 h-[2.5px] bg-white rounded-full" />
-            <View className="w-5 h-[2.5px] bg-white rounded-full" />
-            <View className="w-5 h-[2.5px] bg-white rounded-full" />
+            <Menu size={22} color="#FFFFFF" />
           </TouchableOpacity>
         </SafeAreaView>
       </View>
@@ -133,50 +141,33 @@ export default function TopNavBar({
               showsVerticalScrollIndicator={false}
             >
               {/* Primary Navigation */}
-              {MAIN_ITEMS.map(item => {
-                const isActive = activeScreen === item.id;
+              {MAIN_ITEMS.map(({ id, Icon, label }) => {
+                const isActive = activeScreen === id;
                 return (
                   <TouchableOpacity
-                    key={item.id}
+                    key={id}
                     activeOpacity={0.7}
-                    onPress={() => handleSelect(item.id)}
+                    onPress={() => handleSelect(id)}
                     className={`flex-row items-center px-5 py-4 ${
                       isActive ? 'bg-red-50' : 'bg-transparent'
                     }`}
                   >
-                    <Text className="text-xl w-10">{item.icon}</Text>
+                    <View className="w-10 items-start justify-center">
+                      <Icon
+                        size={20}
+                        color={isActive ? '#C81935' : '#475569'}
+                      />
+                    </View>
                     <Text
                       className={`text-base font-bold ${
                         isActive ? 'text-[#C81935]' : 'text-slate-900'
                       }`}
                     >
-                      {item.label}
+                      {label}
                     </Text>
                   </TouchableOpacity>
                 );
               })}
-
-              {/* Divider */}
-              <View className="h-[1px] bg-slate-100 my-3 mx-5" />
-
-              {/* Admin Login Row */}
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={() => handleSelect('adminLogin')}
-                className={`flex-row items-center justify-between px-5 py-4 ${
-                  activeScreen === 'adminLogin' ||
-                  activeScreen === 'adminDashboard'
-                    ? 'bg-slate-100'
-                    : 'bg-transparent'
-                }`}
-              >
-                <View className="flex-row items-center">
-                  <Text className="text-xl w-10">⚙️</Text>
-                  <Text className="text-base font-bold text-slate-700">
-                    Admin Login
-                  </Text>
-                </View>
-              </TouchableOpacity>
             </ScrollView>
 
             {/* Bottom Cancel Button */}
